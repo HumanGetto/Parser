@@ -1,0 +1,14 @@
+README.md
+pyproject.toml
+src/insklad_parser/__init__.py
+src/insklad_parser/cli.py
+src/insklad_parser/config.py
+src/insklad_parser/db.py
+src/insklad_parser/exporter.py
+src/insklad_parser/scraper.py
+src/insklad_parser.egg-info/PKG-INFO
+src/insklad_parser.egg-info/SOURCES.txt
+src/insklad_parser.egg-info/dependency_links.txt
+src/insklad_parser.egg-info/entry_points.txt
+src/insklad_parser.egg-info/requires.txt
+src/insklad_parser.egg-info/top_level.txt

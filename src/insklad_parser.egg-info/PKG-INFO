@@ -1,0 +1,91 @@
+Metadata-Version: 2.4
+Name: insklad-parser
+Version: 0.1.0
+Summary: Parser for insklad-nt.ru products with Postgres storage and Excel export
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: openpyxl>=3.1.5
+Requires-Dist: psycopg[binary]>=3.2.1
+
+# Парсер insklad-nt.ru
+
+Консольная утилита собирает товарные позиции с `https://insklad-nt.ru/`, сохраняет их в Postgres и при необходимости выгружает данные в Excel.
+
+Что собирается:
+
+- URL товара, UID, название, категория.
+- Цена, валюта, остаток.
+- Описания, характеристики, варианты, изображения.
+- Сырой JSON товара из Tilda в поле `raw`.
+- Снимок товара на каждый запуск в `product_snapshots`.
+
+Важно: извне можно собрать каталог товаров, которые доступны для покупки. Реальные оформленные заказы покупателей Tilda не отдаёт публично; для них нужен доступ к админке Tilda, API/CRM-интеграция или почтовый ящик, куда приходят заявки.
+
+## Установка
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+py -m pip install -e .
+```
+
+Создайте `.env` из примера:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Затем укажите свою строку подключения к Postgres:
+
+```text
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/insklad
+```
+
+## Команды
+
+Создать таблицы:
+
+```powershell
+insklad-parser init-db
+```
+
+Проверочный сбор первых 20 товаров:
+
+```powershell
+insklad-parser sync --limit 20
+```
+
+Полный сбор:
+
+```powershell
+insklad-parser sync
+```
+
+Экспорт в Excel:
+
+```powershell
+insklad-parser export --output outputs\insklad_products.xlsx
+```
+
+Сбор и экспорт одной командой:
+
+```powershell
+insklad-parser run-all --output outputs\insklad_products.xlsx
+```
+
+Только товары с положительным или неизвестным остатком:
+
+```powershell
+insklad-parser export --only-in-stock --output outputs\insklad_in_stock.xlsx
+```
+
+## Таблицы
+
+- `products` - текущее состояние товара.
+- `product_snapshots` - история значений по каждому запуску.
+- `parse_runs` - журнал запусков.
+- `scrape_errors` - ошибки отдельных URL.
+
+## Примечания
+
+Источник списка товаров - `https://insklad-nt.ru/sitemap-store.xml`. На момент проверки сайт отдаёт 5 частей sitemap и товарные страницы содержат JSON-переменную `product`, из которой берутся основные данные.

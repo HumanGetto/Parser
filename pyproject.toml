@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "insklad-parser"
+version = "0.1.0"
+description = "Parser for insklad-nt.ru products with Postgres storage and Excel export"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "openpyxl>=3.1.5",
+  "psycopg[binary]>=3.2.1",
+]
+
+[project.scripts]
+insklad-parser = "insklad_parser.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
